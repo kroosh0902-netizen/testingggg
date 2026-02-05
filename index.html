@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sushi, my bestie… be my Valentine? 💗</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bgA: #fff0f7;
+      --bgB: #ffc2dc;
+      --card: rgba(255,255,255,.78);
+      --text: #1f1a1d;
+      --pink: #ff2e7a;
+      --pink2: #ff6fa5;
+      --muted: rgba(31,26,29,.7);
+      --shadow: 0 24px 70px rgba(255,46,122,.12);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 20% 10%, var(--bgA), transparent 60%),
+                  radial-gradient(ellipse at 80% 15%, #ffe3ef, transparent 60%),
+                  radial-gradient(ellipse at 50% 100%, var(--bgB), #fff);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      padding: 16px;
+    }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .7; }
+    .float {
+      position: absolute; bottom: -80px; font-size: 20px;
+      animation: floatUp linear infinite;
+      text-shadow: 0 20px 40px rgba(0,0,0,.1);
+    }
+    @keyframes floatUp { to { transform: translateY(-140vh) translateX(var(--drift)) scale(1.3); opacity: 0; } }
+    .wrap { width: min(900px, 95vw); position: relative; z-index: 1; }
+    .card {
+      border-radius: var(--radius);
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,.6);
+      overflow: hidden;
+    }
+    .top { padding: 24px 24px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,.6); }
+    .badge {
+      padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.7);
+      border: 1px solid rgba(255,46,122,.2); font-weight: 700; color: var(--text);
+    }
+    h1 { font-size: clamp(32px, 5vw, 54px); margin: 0; letter-spacing: -0.03em; line-height: 1.1; }
+    .subtitle { margin: 12px 0 0; color: var(--muted); font-size: 15px; max-width: 65ch; }
+    .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; padding: 20px 24px 24px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .map, .panel {
+      border-radius: 20px; padding: 20px; background: rgba(255,255,255,.6);
+      border: 1px solid rgba(255,46,122,.15); position: relative;
+    }
+    svg { width: 100%; height: 240px; }
+    .reveal { display: none; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,.6); animation: fadeIn 1s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+    button {
+      position: absolute; top: 50%; transform: translate(-50%,-50%) scale(var(--s,1));
+      padding: 16px 28px; border-radius: 999px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 16px 40px rgba(0,0,0,.15); transition: all .2s ease;
+    }
+    #yes { left: 28%; background: linear-gradient(135deg, var(--pink), var(--pink2)); color: white; }
+    #no { left: 72%; background: rgba(255,255,255,.8); color: var(--text); border: 1px solid rgba(255,46,122,.2); }
+    .strip {
+      display: flex; justify-content: center; gap: 12px; overflow-x: auto;
+      padding: 16px 0; scroll-snap-type: x mandatory;
+    }
+    .shot {
+      min-width: 240px; max-width: 480px; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,.1); scroll-snap-align: center;
+    }
+    .shot img { width: 100%; height: auto; object-fit: contain; display: block; }
+    .countdown { text-align: center; margin: 16px 0; font-size: 15px; color: var(--muted); }
+    .countdown strong { color: var(--pink); }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="ambient" id="ambient"></div>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div class="badge"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:linear-gradient(var(--pink),var(--pink2));margin-right:8px;"></span>Florida 🌴 ⇄ London 🎡</div>
+        <div class="badge">My Amazing Sushi 💕</div>
+      </div>
+      <div style="padding:24px 24px 12px;">
+        <h1>Sushi, my bestie… will you be my Valentine?</h1>
+        <p class="subtitle">
+          You're the most incredible person I know — funny, kind, beautiful inside and out. 
+          Even with an ocean between us, you make every day brighter. Florida to London? 
+          Distance means so little when someone means everything.
+        </p>
+      </div>
+      <div class="grid">
+        <div class="map">
+          <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+            <span class="pill"><span style="font-size:18px;">🌴</span> Florida (me, missing you)</span>
+            <span class="pill"><span style="font-size:18px;">🎡</span> London (you, my home)</span>
+          </div>
+          <div style="position:relative;">
+            <svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="grad"><stop offset="0" stop-color="#ff2e7a"/><stop offset="1" stop-color="#ff6fa5"/></linearGradient></defs>
+              <path d="M180 150c0-35 28-63 63-63s63 28 63 63c0 50-63 110-63 110s-63-60-63-110z" fill="url(#grad)" opacity=".9"/>
+              <circle cx="243" cy="150" r="20" fill="white" opacity=".9"/><circle cx="243" cy="150" r="10" fill="#ff2e7a"/>
+              <path d="M450 110c0-35 28-63 63-63s63 28 63 63c0 50-63 110-63 110s-63-60-63-110z" fill="url(#grad)" opacity=".9"/>
+              <circle cx="513" cy="110" r="20" fill="white" opacity=".9"/><circle cx="513" cy="110" r="10" fill="#ff2e7a"/>
+              <path d="M300 140 C 360 60, 420 60, 480 100" stroke="#ff6fa5" stroke-width="4" fill="none" stroke-dasharray="8 12" stroke-linecap="round">
+                <animate attributeName="stroke-dashoffset" from="0" to="-80" dur="3s" repeatCount="indefinite"/>
+              </path>
+              <g transform="translate(390,80)">
+                <path d="M0 0 l25 12 -20 7 4 10 -7 3 -7-9 -12 4 -3-6 12-6 -5-12 7-3 6 11z" fill="#ff2e7a" opacity=".9"/>
+                <circle cx="0" cy="0" r="4" fill="white"/>
+              </g>
+            </svg>
+          </div>
+          <p style="text-align:center;margin:12px 0 0;font-size:13px;color:var(--muted);">Oceans apart, hearts together. Always.</p>
+        </div>
+
+        <div class="panel">
+          <div>
+            <div style="font-weight:800;font-size:20px;">Hey Sushi… be my Valentine, bestie?</div>
+            <div style="color:var(--muted);font-size:14px;margin-top:8px;">
+              No pressure — you're shy and I love that. But you're my favorite timezone, my late-night laugh, my everything.
+            </div>
+          </div>
+          <div style="position:relative; height:100px;">
+            <div style="height:90px;border:1px dashed rgba(255,46,122,.3);border-radius:18px;position:relative;overflow:hidden;">
+              <button id="yes">Yes, obviously 💗</button>
+              <button id="no">No way</button>
+            </div>
+            <div id="hint" style="text-align:center;margin-top:8px;font-size:13px;color:var(--muted);">The "No" button is terrified of how perfect we are 😏</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" id="reveal">
+        <h2 style="margin:0;font-size:clamp(28px,4vw,40px);">You just made my whole world 🥹💕</h2>
+        <p style="color:var(--muted);line-height:1.6;margin:16px 0;">
+          Sushi, you're amazing — my best friend, my biggest smile, my reason to count down the days. 
+          We'll start this Valentine's on FaceTime with your favorite snacks and mine, then soon… no more screens, just us. 
+          Florida sunrises and London nights? We're closing that gap, I promise.
+        </p>
+        <div class="countdown" id="countdown">Counting down to our next "same place" moment… <strong id="days"></strong> days closer already 💗</div>
+        
+        <div class="strip">
+          <div class="shot">
+            <img src="https://files.catbox.moe/1p8z0k.jpg" alt="Our London photo booth moments">
+            <div style="padding:12px 16px; font-size:14px; color:var(--muted); text-align:center; background:rgba(255,255,255,0.6);">
+              Our London CHEEEZ booth — silly faces, kisses, hugs... you're my favorite everything 💗 Can't wait for round 2 in person
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:16px 24px;text-align:center;font-size:13px;color:rgba(31,26,29,.6);">
+        Made with endless love, late-night texts, and way too much determination to get to London for you 🩷
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Ambient hearts
+    const ambient = document.getElementById("ambient");
+    function spawnHeart(){
+      const el = document.createElement("div");
+      el.className = "float";
+      el.textContent = ["💗","💖","✨","🩷"][Math.floor(Math.random()*4)];
+      el.style.left = Math.random()*100 + "vw";
+      el.style.fontSize = (16 + Math.random()*24) + "px";
+      el.style.setProperty("--drift", (Math.random()*120 - 60) + "px");
+      el.style.animationDuration = (8 + Math.random()*8) + "s";
+      ambient.appendChild(el);
+      setTimeout(()=>el.remove(), 20000);
+    }
+    setInterval(spawnHeart, 400);
+
+    // Confetti
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    function resize(){ 
+      const dpr = window.devicePixelRatio || 1;
+      confettiCanvas.width = window.innerWidth * dpr;
+      confettiCanvas.height = window.innerHeight * dpr;
+      confettiCanvas.style.width = "100vw";
+      confettiCanvas.style.height = "100vh";
+    }
+    resize(); window.addEventListener("resize", resize);
+    const confetti = confetti.create(confettiCanvas, {resize:false, useWorker:true});
+
+    function burst(x,y){ confetti({particleCount:30, spread:70, origin:{x,y}, colors:["#ff2e7a","#ff6fa5","#ffd1e2","#fff"]}); }
+    function bigBurst(){
+      confetti({particleCount:150, spread:120, startVelocity:45, ticks:200, origin:{x:0.5,y:0.6}});
+    }
+
+    // Interaction
+    const yes = document.getElementById("yes");
+    const no = document.getElementById("no");
+    const hint = document.getElementById("hint");
+    const reveal = document.getElementById("reveal");
+    let yesScale = 1; let noIdx = 0;
+    const noPhrases = ["No way", "Sushi… really? 🥺", "You're breaking my heart", "Shy mode activated?", "That button is running away", "Click Yes, bestie 💗", "Pretty please?", "I love you too much for No"];
+
+    function growYes(){
+      yesScale = Math.min(2.5, yesScale + 0.15);
+      yes.style.setProperty("--s", yesScale);
+      no.style.setProperty("--s", Math.max(0.5, 1 - (yesScale-1)*0.6));
+    }
+
+    function dodge(e){
+      const rect = no.getBoundingClientRect();
+      const zoneRect = document.querySelector(".panel").getBoundingClientRect();
+      const dx = rect.left + rect.width/2 - e.clientX;
+      const dy = rect.top + rect.height/2 - e.clientY;
+      const dist = Math.hypot(dx, dy) || 1;
+      const move = 140 + Math.random()*100;
+      let newLeft = (rect.left - zoneRect.left) + rect.width/2 + (dx/dist)*move;
+      let newTop = (rect.top - zoneRect.top) + rect.height/2 + (dy/dist)*move;
+      newLeft = Math.max(rect.width/2, Math.min(zoneRect.width - rect.width/2, newLeft));
+      newTop = Math.max(rect.height/2, Math.min(zoneRect.height - rect.height/2, newTop));
+      no.style.left = newLeft + "px";
+      no.style.top = newTop + "px";
+
+      noIdx = Math.min(noIdx+1, noPhrases.length-1);
+      no.textContent = noPhrases[noIdx];
+      hint.textContent = noIdx > 4 ? "Sushi… you're my forever Yes 💕" : "The No button is scared of our love story";
+      burst((rect.left + rect.width/2)/window.innerWidth, (rect.top + rect.height/2)/window.innerHeight);
+      growYes();
+    }
+
+    yes.onclick = ()=>{
+      bigBurst();
+      reveal.style.display = "block";
+      yes.textContent = "You're my Valentine forever 💗";
+      yes.style.left = "50%";
+      yes.style.transform = "translate(-50%,-50%) scale(1.4)";
+      no.style.opacity = "0.4";
+      hint.textContent = "Best choice ever, my amazing Sushi 🥰";
+      document.querySelector(".panel").style.pointerEvents = "none";
+    };
+
+    no.onclick = ()=> {
+      const rect = no.getBoundingClientRect();
+      dodge({clientX: rect.left + rect.width/2, clientY: rect.top + rect.height/2});
+    };
+
+    document.querySelector(".panel").addEventListener("mousemove", (e) => {
+      const rect = no.getBoundingClientRect();
+      if (Math.hypot(e.clientX - (rect.left + rect.width/2), e.clientY - (rect.top + rect.height/2)) < 180) {
+        dodge(e);
+      }
+    });
+
+    // Fake countdown (edit startDate to when you want to start counting from)
+    const startDate = new Date("2025-01-01"); // ← change this to your meaningful date
+    function updateCountdown(){
+      const now = new Date();
+      const diff = Math.ceil((now - startDate) / (1000*60*60*24));
+      document.getElementById("days").textContent = diff;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 86400000);
+
+    setTimeout(()=>burst(0.5,0.3), 1000);
+  </script>
+</body>
+</html>
